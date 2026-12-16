@@ -32,7 +32,14 @@
             --text-grey: #555555;
         }
 
-        html { scroll-behavior: smooth; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
 
         body {
             font-family: 'Open Sans', sans-serif;
@@ -43,16 +50,21 @@
             overflow-x: hidden;
         }
 
+        body.no-scroll {
+            overflow: hidden;
+        }
+
         /* Типографика заголовков */
         h1, h2, h3, h4 {
             font-family: 'Montserrat', sans-serif;
             font-weight: 500;
+            margin-top: 0;
             margin-bottom: 30px;
             line-height: 1.3;
         }
 
         h2 { font-size: 36px; letter-spacing: -0.5px; }
-        p { margin-bottom: 20px; font-weight: 300; font-size: 16px; }
+        p { margin-top: 0; margin-bottom: 20px; font-weight: 300; font-size: 16px; }
         a { text-decoration: none; color: inherit; transition: 0.3s ease; }
         ul { list-style: none; padding: 0; margin: 0; }
         
@@ -60,6 +72,10 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 20px;
+        }
+
+        section[id] {
+            scroll-margin-top: 80px;
         }
 
         /* Золотой заголовок по центру */
@@ -70,22 +86,33 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
+            padding: 0 15px;
         }
 
-        /* --- 2. Header (Обновленные контакты) --- */
+        /* --- 2. Header (Обновленные контакты + Мобильное меню) --- */
         header {
             position: fixed;
             top: 0; left: 0; width: 100%;
             background-color: transparent;
             z-index: 999;
             padding: 30px 40px;
-            transition: padding 0.3s ease;
-            box-sizing: border-box;
+            transition: padding 0.3s ease, background-color 0.3s ease;
         }
 
-        header.scrolled { padding: 15px 40px; background-color: rgba(255,255,255,0.95); backdrop-filter: blur(5px); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header.scrolled {
+            padding: 15px 40px;
+            background-color: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
         
-        .header-wrap { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .header-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
         
         .logo-img { max-height: 90px; width: auto; display: block; transition: 0.3s; }
         header.scrolled .logo-img { max-height: 70px; }
@@ -116,16 +143,166 @@
         header.scrolled .header-contacts a:hover { color: var(--accent); }
 
         .max-link { 
-    color: inherit !important; 
-    margin-left: 0; 
-    text-decoration: none; 
-}
+            color: inherit !important; 
+            margin-left: 0; 
+            text-decoration: none; 
+        }
 
-        @media (max-width: 1200px) { nav, .header-contacts { display: none; } }
+        /* Кнопка бургер-меню */
+        .burger-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1100;
+            width: 44px;
+            height: 44px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+        .burger-btn span {
+            display: block;
+            width: 28px;
+            height: 2px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        header.scrolled .burger-btn span {
+            background-color: var(--primary);
+            box-shadow: none;
+        }
+        .burger-btn.active span {
+            background-color: var(--primary);
+            box-shadow: none;
+        }
+        .burger-btn.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        .burger-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .burger-btn.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* Мобильное выдвижное меню */
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .mobile-menu-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 85%;
+            max-width: 340px;
+            height: 100vh;
+            height: 100dvh;
+            background: #fff;
+            z-index: 1050;
+            padding: 90px 30px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: right 0.35s ease;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+            overflow-y: auto;
+        }
+        .mobile-menu.active {
+            right: 0;
+        }
+        .mobile-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .mobile-nav-list a {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            display: block;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .mobile-nav-list a:active,
+        .mobile-nav-list a:hover {
+            color: var(--accent);
+        }
+        .mobile-contacts {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(176, 141, 85, 0.3);
+        }
+        .mobile-contacts a {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .mobile-contacts .mobile-phone {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .mobile-messengers {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .mobile-messengers a {
+            flex: 1;
+            text-align: center;
+            padding: 10px 12px;
+            border: 1px solid var(--accent);
+            color: var(--primary);
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        .mobile-menu .btn {
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px 20px;
+        }
 
         /* --- 3. Hero Section (Слайдер) --- */
-        .hero { height: 100vh; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; overflow: hidden; }
-        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%); z-index: 1; pointer-events: none; }
+        .hero {
+            height: 100vh;
+            min-height: 100svh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            overflow: hidden;
+        }
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.6) 100%);
+            z-index: 1; pointer-events: none;
+        }
         .slideshow { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
         
         .slide-img { 
@@ -144,12 +321,22 @@
             38% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1); }
         }
 
-        .hero-content { position: relative; z-index: 2; max-width: 1000px; opacity: 0; animation: contentFadeIn 1.5s ease-out forwards 0.5s; }
+        .hero-content {
+            position: relative; z-index: 2; max-width: 1000px;
+            opacity: 0; animation: contentFadeIn 1.5s ease-out forwards 0.5s;
+            padding-top: 40px;
+        }
         @keyframes contentFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* Заголовок HERO */
-        .hero h1 { font-size: 72px; font-weight: 800; margin-bottom: 20px; text-transform: uppercase; letter-spacing: -1px; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
-        .hero p { font-size: 20px; margin: 0 auto 50px; font-weight: 400; line-height: 1.6; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .hero h1 {
+            font-size: 72px; font-weight: 800; margin-bottom: 20px;
+            text-transform: uppercase; letter-spacing: -1px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .hero p {
+            font-size: 20px; margin: 0 auto 50px; font-weight: 400;
+            line-height: 1.6; text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
         
         .hero .btn { background-color: #fff; color: var(--primary); border: none; padding: 20px 50px; font-size: 14px; font-weight: 600; }
         .hero .btn:hover { background-color: var(--accent); color: #fff; }
@@ -159,7 +346,13 @@
         section.hero { padding: 0; }
         section.full-width-section { padding: 100px 0; }
 
-        .btn { display: inline-block; padding: 18px 40px; background-color: var(--primary); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; border: 1px solid var(--primary); cursor: pointer; transition: all 0.3s ease; }
+        .btn {
+            display: inline-block; padding: 18px 40px;
+            background-color: var(--primary); color: #fff;
+            font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            border: 1px solid var(--primary); cursor: pointer; transition: all 0.3s ease;
+        }
         .btn:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); }
         .btn-outline { background-color: transparent; color: var(--primary); border: 1px solid var(--primary); }
         .btn-outline:hover { background-color: var(--primary); color: #fff; }
@@ -191,7 +384,7 @@
         .process-item p { font-size: 16px; color: #333; line-height: 1.6; }
 
         /* Цены */
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
         .price-card { background: #fff; padding: 15px; text-align: center; transition: 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
         .price-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
         .price-card.recommended { box-shadow: 0 10px 30px rgba(176, 141, 85, 0.2); }
@@ -203,16 +396,13 @@
         .price-list li { margin-bottom: 12px; padding-left: 20px; position: relative; font-size: 15px; color: var(--text-grey); }
         .price-list li::before { content: '•'; color: var(--accent); position: absolute; left: 0; font-weight: bold; }
 
-        /* --- 5. Портфолио и Планировки (ПРАВКИ ОБВОДОК) --- */
-
-        /* РЕАЛИЗОВАННЫЕ ПРОЕКТЫ - БЕЛЫЕ ОБВОДКИ */
+        /* --- 5. Портфолио и Планировки --- */
         .portfolio-full-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             width: 100%;
-            gap: 20px; /* Отступы между карточками */
-            padding: 0 20px; /* Отступы по краям для симметрии */
-            box-sizing: border-box;
+            gap: 20px;
+            padding: 0 20px;
             background-color: #fff;
         }
         .portfolio-item {
@@ -220,57 +410,95 @@
             height: 450px;
             overflow: hidden;
             cursor: pointer;
-            border: 5px solid #fff; /* Белая обводка (визуальное разделение) */
+            border: 5px solid #fff;
             box-shadow: 0 0 10px rgba(0,0,0,0.05);
         }
-        .portfolio-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .portfolio-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; display: block; }
         .portfolio-item:hover img { transform: scale(1.1); }
         
         .portfolio-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.4); opacity: 0; transition: 0.3s;
             display: flex; align-items: center; justify-content: center;
-            color: #fff; font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 600; text-transform: uppercase; text-align: center; padding: 20px;
+            color: #fff; font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 600;
+            text-transform: uppercase; text-align: center; padding: 20px;
         }
         .portfolio-item:hover .portfolio-overlay { opacity: 1; }
 
-        /* ПЛАНИРОВКИ - ЧЕРНЫЕ РАМКИ */
         .layouts-grid { 
             display: grid; 
             grid-template-columns: repeat(4, 1fr); 
             width: 100%; 
             gap: 20px; 
             padding: 0 20px;
-            box-sizing: border-box;
         }
         .layout-item { 
             height: 350px; 
             position: relative; 
             overflow: hidden; 
             cursor: pointer; 
-            border: 2px solid #000; /* ЧЕРНАЯ РАМКА */
+            border: 2px solid #000;
         }
-        .layout-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .layout-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; display: block; }
         .layout-item:hover img { transform: scale(1.05); }
 
         .layouts-grid .portfolio-overlay { background: rgba(255, 255, 255, 0.95); color: #000; font-weight: 800; text-shadow: none; }
+        .layout-item:hover .portfolio-overlay { opacity: 1; }
 
-        /* --- 6. Карусель и Прочее --- */
-        .carousel-wrap { position: relative; max-width: 900px; margin: 0 auto; overflow: hidden; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
-        .carousel-track { display: flex; transition: transform 0.5s ease-in-out; }
+        /* --- 6. Карусель и Lightbox --- */
+        .carousel-wrap {
+            position: relative; max-width: 900px; margin: 0 auto;
+            overflow: hidden; border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            touch-action: pan-y;
+        }
+        .carousel-track { display: flex; transition: transform 0.45s ease-in-out; }
         .carousel-slide { min-width: 100%; height: 550px; background-color: #f9f9f9; display: flex; align-items: center; justify-content: center; }
-        .carousel-slide img { width: 100%; height: 100%; object-fit: contain; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
         
-        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8); border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; z-index: 10; font-size: 24px; color: var(--primary); display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.85); border: none;
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer; z-index: 10;
+            font-size: 24px; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; transition: 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
         .carousel-btn:hover { background: #fff; color: var(--accent); }
         .prev-btn { left: 20px; } .next-btn { right: 20px; }
 
-        .lightbox { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); align-items: center; justify-content: center; }
+        .carousel-hint {
+            text-align: center;
+            margin-top: 12px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .lightbox {
+            display: none; position: fixed; z-index: 3000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            align-items: center; justify-content: center;
+            touch-action: pan-y;
+        }
         .lightbox.active { display: flex; }
-        .lightbox-content { position: relative; max-width: 90%; max-height: 90%; }
-        .lightbox-img { max-width: 100%; max-height: 90vh; display: block; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
-        .lb-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; cursor: pointer; z-index: 3001; }
-        .lb-arrow { position: absolute; top: 50%; transform: translateY(-50%); color: #fff; font-size: 50px; cursor: pointer; padding: 20px; user-select: none; transition: 0.3s; }
+        .lightbox-content { position: relative; max-width: 90%; max-height: 85vh; display: flex; align-items: center; justify-content: center; }
+        .lightbox-img { max-width: 100%; max-height: 85vh; display: block; box-shadow: 0 0 20px rgba(0,0,0,0.5); object-fit: contain; }
+        .lb-close {
+            position: absolute; top: 15px; right: 20px;
+            color: #fff; font-size: 42px; line-height: 1;
+            cursor: pointer; z-index: 3002; padding: 10px;
+        }
+        .lb-counter {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            color: rgba(255,255,255,0.8); font-family: 'Montserrat', sans-serif;
+            font-size: 14px; z-index: 3002;
+        }
+        .lb-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            color: #fff; font-size: 50px; cursor: pointer; padding: 20px;
+            user-select: none; transition: 0.3s; z-index: 3001;
+        }
         .lb-arrow:hover { color: var(--accent); }
         .lb-prev { left: 20px; } .lb-next { right: 20px; }
 
@@ -280,7 +508,7 @@
         .footer-left { flex: 1; min-width: 250px; }
         .footer-logo-large { max-height: 140px; width: auto; display: block; }
         .footer-center { flex: 1; min-width: 250px; display: flex; align-items: center; justify-content: center; text-align: center; height: 140px; }
-        .footer-slogan { font-size: 18px; color: #000; font-weight: 400; }
+        .footer-slogan { font-size: 18px; color: #000; font-weight: 400; margin: 0; }
         .footer-right { flex: 1; min-width: 250px; text-align: right; }
         .gold-link { color: #fff !important; font-weight: 600; text-decoration: none; font-size: 16px; }
         .gold-link:hover { color: #000 !important; }
@@ -290,27 +518,208 @@
         .dev-link { color: #fff; font-weight: 800; text-decoration: none; }
 
         /* Modal */
-        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.7); backdrop-filter: blur(5px); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+        .modal {
+            display: none; position: fixed; z-index: 2000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease;
+            padding: 16px;
+        }
         .modal.show { display: flex; opacity: 1; }
-        .modal-content { background-color: #fff; padding: 50px; width: 100%; max-width: 500px; position: relative; box-shadow: 0 15px 50px rgba(0,0,0,0.3); text-align: center; animation: slideUp 0.3s ease-out; }
+        .modal-content {
+            background-color: #fff; padding: 50px; width: 100%; max-width: 500px;
+            position: relative; box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            text-align: center; animation: slideUp 0.3s ease-out;
+        }
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; font-weight: 300; color: #aaa; cursor: pointer; }
-        .form-group input { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid #ddd; font-family: 'Open Sans', sans-serif; font-size: 14px; box-sizing: border-box; }
+        .close-btn { position: absolute; top: 12px; right: 18px; font-size: 32px; line-height: 1; font-weight: 300; color: #aaa; cursor: pointer; padding: 5px; }
+        .form-group input {
+            width: 100%; padding: 15px; margin-bottom: 15px;
+            border: 1px solid #ddd; font-family: 'Open Sans', sans-serif;
+            font-size: 16px; border-radius: 0; -webkit-appearance: none;
+        }
         .modal .btn { width: 100%; border: none; }
 
-        @media (max-width: 1024px) {
-            .adv-grid, .portfolio-full-grid, .layouts-grid { grid-template-columns: repeat(2, 1fr); }
-            .footer-flex { flex-direction: column; text-align: center; align-items: center; }
-            .footer-right { text-align: center; }
+        /* =========================================================
+           АДАПТИВНОСТЬ (ПЛАНШЕТЫ И СМАРТФОНЫ)
+           ========================================================= */
+
+        /* Ноутбуки и планшеты (до 1200px) */
+        @media (max-width: 1200px) {
+            nav, .header-contacts { display: none; }
+            .burger-btn { display: flex; }
+            header { padding: 20px 25px; }
+            header.scrolled { padding: 12px 25px; }
+            .logo-img { max-height: 65px; }
+            header.scrolled .logo-img { max-height: 55px; }
         }
 
+        /* Планшеты (до 1024px) */
+        @media (max-width: 1024px) {
+            .adv-grid, .portfolio-full-grid, .layouts-grid { grid-template-columns: repeat(2, 1fr); }
+            .about-wrap { gap: 40px; }
+            .hero h1 { font-size: 52px; }
+            .footer-flex { flex-direction: column; text-align: center; align-items: center; gap: 30px; }
+            .footer-left, .footer-center, .footer-right { min-width: 0; width: 100%; text-align: center; }
+            .footer-logo-large { margin: 0 auto; max-height: 110px; }
+            .footer-center { height: auto; }
+        }
+
+        /* Планшеты вертикально и крупные смартфоны (до 900px) */
+        @media (max-width: 900px) {
+            .about-wrap { flex-direction: column; gap: 35px; }
+            .about-text, .about-img { flex: none; width: 100%; }
+            .about-img img { box-shadow: 12px 12px 0px var(--bg-grey); }
+        }
+
+        /* Смартфоны (до 768px) */
         @media (max-width: 768px) {
-            .logo-img { max-height: 50px; }
-            h1 { font-size: 32px !important; } 
-            .hero p { font-size: 16px !important; }
-            .portfolio-full-grid, .layouts-grid { grid-template-columns: 1fr; }
-            .carousel-slide { height: 350px; }
-            .process-wrap { flex-direction: column; }
+            header { padding: 14px 16px; }
+            header.scrolled { padding: 10px 16px; }
+            .logo-img { max-height: 48px; }
+            header.scrolled .logo-img { max-height: 44px; }
+
+            section, section.full-width-section { padding: 60px 0; }
+            h2 { font-size: 26px; margin-bottom: 30px !important; }
+            .section-title-gold { margin-bottom: 35px !important; font-size: 24px; }
+            p { font-size: 15px; }
+
+            /* Hero */
+            .hero h1 { font-size: 32px; letter-spacing: 0; line-height: 1.2; margin-bottom: 16px; }
+            .hero p { font-size: 16px; margin-bottom: 32px; }
+            .hero .btn { padding: 16px 32px; font-size: 13px; width: 100%; max-width: 280px; }
+
+            /* О нас */
+            .gold-quote { font-size: 17px; }
+            .about-img { padding-right: 10px; padding-bottom: 10px; }
+            .about-img img { box-shadow: 10px 10px 0px var(--bg-grey); }
+
+            /* Процесс */
+            .process-wrap { flex-direction: column; gap: 10px; }
+            .process-item { padding: 15px 10px 35px; }
+            .process-item:last-child { padding-bottom: 10px; }
+            .process-item::before { font-size: 48px; margin-bottom: -16px; }
+            .process-item h3 { font-size: 18px; margin-bottom: 10px; }
+            .process-item p { font-size: 15px; margin-bottom: 0; }
+            .process-item:not(:last-child)::after {
+                content: '↓';
+                position: absolute;
+                top: auto;
+                bottom: 0;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 24px;
+                color: var(--accent);
+            }
+
+            /* Тарифы */
+            .pricing-grid { grid-template-columns: 1fr; gap: 20px; }
+            .price-inner { padding: 30px 20px; }
+            .price-card h4 { font-size: 20px; }
+            .price-val { font-size: 36px; margin: 15px 0; }
+            .price-list { margin: 20px 0; }
+            .price-card .btn { width: 100%; padding: 15px 20px; }
+
+            /* Портфолио и Планировки */
+            .portfolio-full-grid, .layouts-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 0 16px;
+            }
+            .portfolio-item { height: 280px; border-width: 3px; }
+            .layout-item { height: 260px; }
+
+            /* Всегда видимые подписи на мобильных */
+            .portfolio-item .portfolio-overlay {
+                opacity: 1;
+                top: auto;
+                bottom: 0;
+                height: auto;
+                background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 70%, transparent 100%);
+                padding: 28px 16px 14px;
+                font-size: 16px;
+                justify-content: flex-start;
+                text-align: left;
+            }
+            .layouts-grid .portfolio-overlay {
+                opacity: 1;
+                top: auto;
+                bottom: 0;
+                height: auto;
+                background: rgba(255,255,255,0.92);
+                border-top: 1px solid #000;
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+
+            /* Карусель */
+            .carousel-slide { height: 300px; }
+            .carousel-btn { width: 38px; height: 38px; font-size: 18px; }
+            .prev-btn { left: 10px; }
+            .next-btn { right: 10px; }
+
+            /* Lightbox */
+            .lightbox-content { max-width: 96%; max-height: 78vh; }
+            .lightbox-img { max-height: 78vh; }
+            .lb-arrow {
+                font-size: 28px;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(0,0,0,0.5);
+                border-radius: 50%;
+            }
+            .lb-prev { left: 10px; }
+            .lb-next { right: 10px; }
+            .lb-close { top: 10px; right: 12px; font-size: 38px; }
+
+            /* Footer */
+            footer { padding: 50px 0 25px; }
+            .footer-logo-large { max-height: 90px; }
+            .footer-slogan { font-size: 16px; }
+            .copyright { margin-top: 35px; }
+
+            /* Modal */
+            .modal-content { padding: 36px 22px 28px; }
+            .modal-content h3 { font-size: 22px; margin-bottom: 12px; }
+            .modal-content p { font-size: 14px; }
+        }
+
+        /* Узкие смартфоны (до 520px) */
+        @media (max-width: 520px) {
+            .adv-grid { grid-template-columns: 1fr; gap: 16px; }
+            .adv-item h3 { min-height: auto; }
+            .hero h1 { font-size: 26px; }
+            .carousel-slide { height: 240px; }
+        }
+
+        /* Дополнительная поддержка сенсорных экранов (планшеты без hover) */
+        @media (hover: none) {
+            .portfolio-item .portfolio-overlay {
+                opacity: 1;
+                top: auto;
+                bottom: 0;
+                height: auto;
+                background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 70%, transparent 100%);
+                padding: 28px 16px 14px;
+                font-size: 17px;
+            }
+            .layouts-grid .portfolio-overlay {
+                opacity: 1;
+                top: auto;
+                bottom: 0;
+                height: auto;
+                background: rgba(255,255,255,0.92);
+                border-top: 1px solid #000;
+                padding: 12px 16px;
+                font-size: 15px;
+            }
         }
     </style>
 </head>
@@ -330,14 +739,44 @@
                     <li><a href="#layouts">Планировки</a></li>
                 </ul>
             </nav>
-           <div class="header-contacts">
-    <a href="tel:+79858716563">+7 985 871 65 63</a>
-    <a href="https://max.ru/u/f9LHodD0cOLBF78-EciH8pCfyANPfWegriWTgfxkXGv9aMSRU6H3aPzGVe8" target="_blank">MAX</a>
-    <a href="mailto:alter-home@mail.ru">alter-home@mail.ru</a>
-    <a href="https://t.me/AmelinaEvgenia" target="_blank">Telegram</a>
-</div>
+            <div class="header-contacts">
+                <a href="tel:+79858716563">+7 985 871 65 63</a>
+                <a href="https://max.ru/u/f9LHodD0cOLBF78-EciH8pCfyANPfWegriWTgfxkXGv9aMSRU6H3aPzGVe8" target="_blank">MAX</a>
+                <a href="mailto:alter-home@mail.ru">alter-home@mail.ru</a>
+                <a href="https://t.me/AmelinaEvgenia" target="_blank">Telegram</a>
+            </div>
+            <button class="burger-btn" id="burger-btn" aria-label="Открыть меню" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
     </header>
+
+    <!-- Мобильное меню -->
+    <div class="mobile-menu-overlay" id="mobile-overlay" onclick="closeMobileMenu()"></div>
+    <aside class="mobile-menu" id="mobile-menu">
+        <div>
+            <ul class="mobile-nav-list">
+                <li><a href="#about" onclick="closeMobileMenu()">О нас</a></li>
+                <li><a href="#advantages" onclick="closeMobileMenu()">Преимущества</a></li>
+                <li><a href="#process" onclick="closeMobileMenu()">Процесс</a></li>
+                <li><a href="#pricing" onclick="closeMobileMenu()">Цены</a></li>
+                <li><a href="#portfolio" onclick="closeMobileMenu()">Портфолио</a></li>
+                <li><a href="#working-project" onclick="closeMobileMenu()">Рабочий проект</a></li>
+                <li><a href="#layouts" onclick="closeMobileMenu()">Планировки</a></li>
+            </ul>
+        </div>
+        <div class="mobile-contacts">
+            <a href="tel:+79858716563" class="mobile-phone">+7 985 871 65 63</a>
+            <a href="mailto:alter-home@mail.ru">alter-home@mail.ru</a>
+            <div class="mobile-messengers">
+                <a href="https://t.me/AmelinaEvgenia" target="_blank">Telegram</a>
+                <a href="https://max.ru/u/f9LHodD0cOLBF78-EciH8pCfyANPfWegriWTgfxkXGv9aMSRU6H3aPzGVe8" target="_blank">MAX</a>
+            </div>
+            <button class="btn" onclick="closeMobileMenu(); openModal();">Обсудить проект</button>
+        </div>
+    </aside>
 
     <section class="hero">
         <div class="overlay"></div>
@@ -360,7 +799,7 @@
                 <div class="about-text">
                     <p>Вам больше не нужно искать разных подрядчиков, сводить прораба с дизайнером и переживать за сроки. AlterHome берет на себя весь цикл работ: от бетонных стен до декорирования готового интерьера.</p>
                     <p class="gold-quote">Воплощаем идеи без искажений. Профессионально переносим дизайн из чертежей в реальное пространство.</p>
-</div>
+                </div>
                 <div class="about-img">
                     <img src="home/about-main.jpg" alt="Интерьер AlterHome">
                 </div>
@@ -394,11 +833,11 @@
     <section id="pricing">
         <div class="container">
             <h2 class="section-title-gold">Стоимость дизайн-проекта</h2>
-            <p style="text-align: center; margin-bottom: 50px;">Выберите пакет, который подходит именно вам</p>
+            <p style="text-align: center; margin-bottom: 40px;">Выберите пакет, который подходит именно вам</p>
             <div class="pricing-grid">
                 <div class="price-card"><div class="price-inner"><div><h4>Чертежи</h4><div class="price-val">2 500 ₽<span>/м²</span></div><ul class="price-list"><li>Планировочное решение</li><li>Все необходимые чертежи</li></ul></div><button class="btn-outline btn" onclick="openModal()">Выбрать</button></div></div>
                 <div class="price-card"><div class="price-inner"><div><h4>Чертежи + Визуал</h4><div class="price-val">4 000 ₽<span>/м²</span></div><ul class="price-list"><li>Планировочное решение</li><li>Все необходимые чертежи</li><li><strong>3D Визуализации</strong></li></ul></div><button class="btn-outline btn" onclick="openModal()">Выбрать</button></div></div>
-                <div class="price-card recommended"><div class="price-inner"><div><h4>Комплексный</h4><div class="price-val">6 000 ₽<span>/м²</span></div><ul class="price-list"><li>Планировочное решение</li><li>Все необходимые чертежи</li><li>3D Визуализации</li><li><strong>Подбор материалов</strong></li><li><strong>Комплектация объекта</strong></li></ul></div><button class="btn btn" onclick="openModal()">Выбрать</button></div></div>
+                <div class="price-card recommended"><div class="price-inner"><div><h4>Комплексный</h4><div class="price-val">6 000 ₽<span>/м²</span></div><ul class="price-list"><li>Планировочное решение</li><li>Все необходимые чертежи</li><li>3D Визуализации</li><li><strong>Подбор материалов</strong></li><li><strong>Комплектация объекта</strong></li></ul></div><button class="btn" onclick="openModal()">Выбрать</button></div></div>
             </div>
         </div>
     </section>
@@ -406,23 +845,24 @@
     <section id="portfolio" class="full-width-section">
         <h2 class="section-title-gold">Реализованные проекты</h2>
         <div class="portfolio-full-grid">
-            <div class="portfolio-item" onclick="openLightbox(0)"><img src="portfolio/project1/project1-1.jpg" alt="Проект 1"><div class="portfolio-overlay">ЖК Тушино -2018 - 1</div></div>
-            <div class="portfolio-item" onclick="openLightbox(1)"><img src="portfolio/project2/project2-1.jpg" alt="Проект 2"><div class="portfolio-overlay">ЖК Тушино -2018 - 2</div></div>
-            <div class="portfolio-item" onclick="openLightbox(2)"><img src="portfolio/project3/project3-1.jpg" alt="Проект 3"><div class="portfolio-overlay">ЖК Тушино -2018 - 3</div></div>
-            <div class="portfolio-item" onclick="openLightbox(3)"><img src="portfolio/project4/project4-1.jpg" alt="Проект 4"><div class="portfolio-overlay">ЖК Крылья</div></div>
-            <div class="portfolio-item" onclick="openLightbox(4)"><img src="portfolio/project5/project5-1.jpg" alt="Проект 5"><div class="portfolio-overlay">Зеленоград</div></div>
-            <div class="portfolio-item" onclick="openLightbox(5)"><img src="portfolio/project6/project6-1.jpg" alt="Проект 6"><div class="portfolio-overlay">ЖК Петровский Парк</div></div>
+            <div class="portfolio-item" onclick="openLightbox(0)"><img src="portfolio/project1/project1-1.jpg" alt="Проект 1" loading="lazy"><div class="portfolio-overlay">ЖК Тушино -2018 - 1</div></div>
+            <div class="portfolio-item" onclick="openLightbox(1)"><img src="portfolio/project2/project2-1.jpg" alt="Проект 2" loading="lazy"><div class="portfolio-overlay">ЖК Тушино -2018 - 2</div></div>
+            <div class="portfolio-item" onclick="openLightbox(2)"><img src="portfolio/project3/project3-1.jpg" alt="Проект 3" loading="lazy"><div class="portfolio-overlay">ЖК Тушино -2018 - 3</div></div>
+            <div class="portfolio-item" onclick="openLightbox(3)"><img src="portfolio/project4/project4-1.jpg" alt="Проект 4" loading="lazy"><div class="portfolio-overlay">ЖК Крылья</div></div>
+            <div class="portfolio-item" onclick="openLightbox(4)"><img src="portfolio/project5/project5-1.jpg" alt="Проект 5" loading="lazy"><div class="portfolio-overlay">Зеленоград</div></div>
+            <div class="portfolio-item" onclick="openLightbox(5)"><img src="portfolio/project6/project6-1.jpg" alt="Проект 6" loading="lazy"><div class="portfolio-overlay">ЖК Петровский Парк</div></div>
         </div>
     </section>
 
     <section id="working-project">
         <div class="container">
             <h2 class="section-title-gold">Рабочий проект</h2>
-            <div class="carousel-wrap">
-                <button class="carousel-btn prev-btn" onclick="moveCarousel(-1)">&#10094;</button>
-                <div class="carousel-track" id="track"></div> <button class="carousel-btn next-btn" onclick="moveCarousel(1)">&#10095;</button>
+            <div class="carousel-wrap" id="carousel-wrap">
+                <button class="carousel-btn prev-btn" aria-label="Предыдущий слайд" onclick="moveCarousel(-1)">❮</button>
+                <div class="carousel-track" id="track"></div>
+                <button class="carousel-btn next-btn" aria-label="Следующий слайд" onclick="moveCarousel(1)">❯</button>
             </div>
-            <div style="text-align: center; margin-top: 10px; color: #999; font-size: 12px;">
+            <div class="carousel-hint">
                 <span id="current-slide-num">1</span> / 57
             </div>
         </div>
@@ -431,10 +871,10 @@
     <section id="layouts" class="full-width-section">
         <h2 class="section-title-gold">Примеры планировок</h2>
         <div class="layouts-grid">
-            <div class="layout-item" onclick="openLayoutGallery(0)"><img src="layouts/layout1/layout1-1.jpg" alt="ЖК Молодёжный"><div class="portfolio-overlay">ЖК Молодёжный</div></div>
-            <div class="layout-item" onclick="openLayoutGallery(1)"><img src="layouts/layout2/layout2-1.jpg" alt="ЖК Петровский Парк"><div class="portfolio-overlay">ЖК Петровский Парк</div></div>
-            <div class="layout-item" onclick="openLayoutGallery(2)"><img src="layouts/layout3/layout3-1.jpg" alt="ЖК Тушино -2018"><div class="portfolio-overlay">ЖК Тушино -2018</div></div>
-            <div class="layout-item" onclick="openLayoutGallery(3)"><img src="layouts/layout4/layout4-1.jpg" alt="Зеленоград"><div class="portfolio-overlay">Зеленоград</div></div>
+            <div class="layout-item" onclick="openLayoutGallery(0)"><img src="layouts/layout1/layout1-1.jpg" alt="ЖК Молодёжный" loading="lazy"><div class="portfolio-overlay">ЖК Молодёжный</div></div>
+            <div class="layout-item" onclick="openLayoutGallery(1)"><img src="layouts/layout2/layout2-1.jpg" alt="ЖК Петровский Парк" loading="lazy"><div class="portfolio-overlay">ЖК Петровский Парк</div></div>
+            <div class="layout-item" onclick="openLayoutGallery(2)"><img src="layouts/layout3/layout3-1.jpg" alt="ЖК Тушино -2018" loading="lazy"><div class="portfolio-overlay">ЖК Тушино -2018</div></div>
+            <div class="layout-item" onclick="openLayoutGallery(3)"><img src="layouts/layout4/layout4-1.jpg" alt="Зеленоград" loading="lazy"><div class="portfolio-overlay">Зеленоград</div></div>
         </div>
     </section>
 
@@ -448,7 +888,7 @@
                         <p>Контакты</p>
                         <a href="tel:+79858716563" class="gold-link">+7 985 871 65 63</a>
                         <a href="mailto:alter-home@mail.ru" class="gold-link">alter-home@mail.ru</a>
-                        <a href="https://t.me/AmelinaEvgenia" class="gold-link">Telegram: @AmelinaEvgenia</a>
+                        <a href="https://t.me/AmelinaEvgenia" class="gold-link" target="_blank">Telegram: @AmelinaEvgenia</a>
                     </div>
                 </div>
             </div>
@@ -461,7 +901,7 @@
 
     <div id="modal" class="modal">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <span class="close-btn" onclick="closeModal()">×</span>
             <h3>Обсудить проект</h3>
             <p>Оставьте свои контакты, и Евгения свяжется с вами.</p>
             <form>
@@ -474,30 +914,62 @@
     </div>
 
     <div id="lightbox" class="lightbox">
-        <span class="lb-close" onclick="closeLightbox()">&times;</span>
-        <span class="lb-arrow lb-prev" onclick="changeLightSlide(-1)">&#10094;</span>
+        <span class="lb-close" onclick="closeLightbox()">×</span>
+        <span class="lb-arrow lb-prev" onclick="changeLightSlide(-1)">❮</span>
         <div class="lightbox-content">
             <img id="lb-image" src="" alt="Gallery Image" class="lightbox-img">
         </div>
-        <span class="lb-arrow lb-next" onclick="changeLightSlide(1)">&#10095;</span>
+        <span class="lb-arrow lb-next" onclick="changeLightSlide(1)">❯</span>
+        <div class="lb-counter" id="lb-counter"></div>
     </div>
 
     <script>
+        /* Шапка при скролле */
         window.addEventListener('scroll', function() {
             var header = document.getElementById('main-header');
             if (window.scrollY > 50) { header.classList.add('scrolled'); } 
             else { header.classList.remove('scrolled'); }
         });
 
-        function openModal() { var modal = document.getElementById("modal"); modal.style.display = "flex"; setTimeout(() => modal.classList.add("show"), 10); }
-        function closeModal() { var modal = document.getElementById("modal"); modal.classList.remove("show"); setTimeout(() => modal.style.display = "none", 300); }
+        /* Мобильное меню */
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const overlay = document.getElementById('mobile-overlay');
+            const burger = document.getElementById('burger-btn');
+            const isOpen = menu.classList.toggle('active');
+            overlay.classList.toggle('active', isOpen);
+            burger.classList.toggle('active', isOpen);
+            document.body.classList.toggle('no-scroll', isOpen);
+        }
 
+        function closeMobileMenu() {
+            document.getElementById('mobile-menu').classList.remove('active');
+            document.getElementById('mobile-overlay').classList.remove('active');
+            document.getElementById('burger-btn').classList.remove('active');
+            document.body.classList.remove('no-scroll');
+        }
+
+        /* Модальное окно */
+        function openModal() {
+            var modal = document.getElementById("modal");
+            modal.style.display = "flex";
+            document.body.classList.add('no-scroll');
+            setTimeout(() => modal.classList.add("show"), 10);
+        }
+        function closeModal() {
+            var modal = document.getElementById("modal");
+            modal.classList.remove("show");
+            document.body.classList.remove('no-scroll');
+            setTimeout(() => modal.style.display = "none", 300);
+        }
+
+        /* Карусель «Рабочий проект» */
         const track = document.getElementById('track');
         if (track) {
             for (let i = 1; i <= 57; i++) {
                 const slideDiv = document.createElement('div');
                 slideDiv.className = 'carousel-slide';
-                slideDiv.innerHTML = `<img src="working/work-${i}.jpg" alt="Рабочий процесс ${i}">`;
+                slideDiv.innerHTML = `<img src="working/work-${i}.jpg" alt="Рабочий процесс ${i}" loading="lazy">`;
                 track.appendChild(slideDiv);
             }
         }
@@ -512,6 +984,31 @@
             document.getElementById('current-slide-num').innerText = currentSlide + 1;
         }
 
+        /* Поддержка свайпов для карусели */
+        function addSwipeSupport(element, onSwipeLeft, onSwipeRight) {
+            let startX = 0;
+            let startY = 0;
+            element.addEventListener('touchstart', function(e) {
+                startX = e.changedTouches[0].clientX;
+                startY = e.changedTouches[0].clientY;
+            }, { passive: true });
+
+            element.addEventListener('touchend', function(e) {
+                const diffX = e.changedTouches[0].clientX - startX;
+                const diffY = e.changedTouches[0].clientY - startY;
+                if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+                    if (diffX < 0) onSwipeLeft();
+                    else onSwipeRight();
+                }
+            }, { passive: true });
+        }
+
+        const carouselWrap = document.getElementById('carousel-wrap');
+        if (carouselWrap) {
+            addSwipeSupport(carouselWrap, () => moveCarousel(1), () => moveCarousel(-1));
+        }
+
+        /* Галерея (Lightbox) */
         const portfolioData = [];
         for (let p = 1; p <= 6; p++) {
             let images = [];
@@ -531,20 +1028,48 @@
 
         function openLightbox(projectIndex) { activeGalleryImages = portfolioData[projectIndex]; currentImageIndex = 0; showLightbox(); }
         function openLayoutGallery(layoutIndex) { activeGalleryImages = layoutsData[layoutIndex]; currentImageIndex = 0; showLightbox(); }
-        function showLightbox() { updateLightboxImage(); document.getElementById('lightbox').classList.add('active'); }
-        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+        function showLightbox() {
+            updateLightboxImage();
+            document.getElementById('lightbox').classList.add('active');
+            document.body.classList.add('no-scroll');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.classList.remove('no-scroll');
+        }
         function changeLightSlide(direction) {
             currentImageIndex += direction;
             if (currentImageIndex < 0) currentImageIndex = activeGalleryImages.length - 1;
             if (currentImageIndex >= activeGalleryImages.length) currentImageIndex = 0;
             updateLightboxImage();
         }
-        function updateLightboxImage() { document.getElementById('lb-image').src = activeGalleryImages[currentImageIndex]; }
+        function updateLightboxImage() {
+            document.getElementById('lb-image').src = activeGalleryImages[currentImageIndex];
+            document.getElementById('lb-counter').innerText = `${currentImageIndex + 1} / ${activeGalleryImages.length}`;
+        }
 
+        const lightboxEl = document.getElementById('lightbox');
+        if (lightboxEl) {
+            addSwipeSupport(lightboxEl, () => changeLightSlide(1), () => changeLightSlide(-1));
+        }
+
+        /* Закрытие по клику на фон и клавишам */
         window.onclick = function(event) {
             if (event.target == document.getElementById("modal")) { closeModal(); }
             if (event.target == document.getElementById("lightbox")) { closeLightbox(); }
-        }
+        };
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeLightbox();
+                closeMobileMenu();
+            }
+            if (document.getElementById('lightbox').classList.contains('active')) {
+                if (e.key === 'ArrowRight') changeLightSlide(1);
+                if (e.key === 'ArrowLeft') changeLightSlide(-1);
+            }
+        });
     </script>
 </body>
 </html>
