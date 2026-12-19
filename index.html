@@ -1060,11 +1060,21 @@
 
         function openLightbox(projectIndex) { activeGalleryImages = portfolioData[projectIndex]; currentImageIndex = 0; showLightbox(); }
         function openLayoutGallery(layoutIndex) { activeGalleryImages = layoutsData[layoutIndex]; currentImageIndex = 0; showLightbox(); }
+
+        function preloadGallery(images) {
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+        }
+
         function showLightbox() {
             updateLightboxImage();
             document.getElementById('lightbox').classList.add('active');
             document.body.classList.add('no-scroll');
+            preloadGallery(activeGalleryImages);
         }
+
         function closeLightbox() {
             document.getElementById('lightbox').classList.remove('active');
             document.body.classList.remove('no-scroll');
